@@ -75,6 +75,9 @@ h2{font-size:24px;margin-bottom:6px}
 .act p{margin:0}
 .act small{display:block;color:var(--soft);margin-top:3px}
 .act.done p{text-decoration:line-through;color:var(--soft)}
+.lefttoggle{font:600 14px Inter,system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:1px solid var(--jade);background:var(--jade);color:#fff;cursor:pointer;margin:0 0 12px}
+.lefttoggle[aria-pressed="false"]{background:var(--card);color:var(--jade)}
+#packing.leftonly .act.done,#packing.leftonly .empty{display:none}
 
 /* city */
 .city{background:var(--card);border-radius:14px;margin:0 0 22px;overflow:hidden;border:1px solid var(--line)}
@@ -379,6 +382,7 @@ footer{padding:30px 0 40px;color:var(--soft);font-size:13px}
   <p class="lede">Planned around one wash a week: Pingyao around 1 Jan and Lijiang 6 to 10 Jan. Down coats go in the carry-on, as it can be minus 8°C when you land in Beijing at 7:15am. Your ticks are saved on this device.</p>
   <div class="prog"><span id="scount">0</span> of <span id="stotal">0</span> packed</div>
   <div class="bar"><i id="sfill"></i></div>
+  <button type="button" class="lefttoggle" id="lefttoggle" aria-pressed="true">Showing what's left to pack</button>
   <p class="lede">Jump to: <a href="#pack-arani">Arani</a> · <a href="#pack-erik">Erik</a> · <a href="#pack-adya">Adya</a></p>
   <h3 class="who" id="pack-arani">Arani</h3>
   <div class="group">Dress (Adelaide, NYE, Shanghai dinners)</div>
@@ -518,6 +522,7 @@ footer{padding:30px 0 40px;color:var(--soft);font-size:13px}
   <label class="act shop"><input type="checkbox" data-s="adya-5-6"><div><p>Lip balm and moisturiser</p></div></label>
   <label class="act shop"><input type="checkbox" data-s="adya-5-7"><div><p>Kids&#x27; sunscreen</p></div></label>
   <label class="act shop"><input type="checkbox" data-s="adya-5-8"><div><p>Wet wipes and a spare outfit in the carry-on</p></div></label>
+  <label class="act shop"><input type="checkbox" data-s="adya-nappies"><div><p>Night nappies x10 (top up in Beijing; you need about 30 for 24 nights)</p></div></label>
 </section>
 
 <footer class="wrap">Built for Arani, Erik and Adya. Check opening dates and ticket windows again in December; China changes these at short notice.</footer>
@@ -533,6 +538,23 @@ footer{padding:30px 0 40px;color:var(--soft);font-size:13px}
   function r(){var n=0;bx.forEach(function(b){var on=!!st[b.dataset.s];b.checked=on;b.closest('.act').classList.toggle('done',on);if(on)n++});c.textContent=n;f.style.width=(bx.length?n/bx.length*100:0)+'%'}
   bx.forEach(function(b){b.addEventListener('change',function(){st[b.dataset.s]=b.checked;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}r()})});
   r();
+  var sec=document.getElementById('packing'),btn=document.getElementById('lefttoggle'),LK='china-2627-leftonly',on=true;
+  try{on=localStorage.getItem(LK)!=='0'}catch(e){}
+  function tidy(){
+    var heads=[].slice.call(sec.querySelectorAll('.group,.who'));
+    heads.forEach(function(h){
+      var el=h.nextElementSibling,any=false;
+      while(el&&!el.classList.contains(h.classList.contains('who')?'who':'group')&&!(h.classList.contains('group')&&el.classList.contains('who'))){
+        if(el.classList.contains('act')&&!el.classList.contains('done'))any=true;
+        el=el.nextElementSibling;
+      }
+      h.classList.toggle('empty',!any);
+    });
+  }
+  function apply(){sec.classList.toggle('leftonly',on);btn.setAttribute('aria-pressed',on?'true':'false');btn.textContent=on?"Showing what's left to pack (tap to show all)":'Showing everything (tap to show only what\'s left)';tidy()}
+  btn.addEventListener('click',function(){on=!on;try{localStorage.setItem(LK,on?'1':'0')}catch(e){}apply()});
+  bx.forEach(function(b){b.addEventListener('change',tidy)});
+  apply();
 })();
 </script>
 </body>
